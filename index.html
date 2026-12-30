@@ -8,16 +8,90 @@
 <title>未完成的世界 · Sam &amp; Sofia</title>
 <link rel="icon" href="assets/orbit.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/gallery.css">
+<link rel="stylesheet" href="assets/river.css?v=1">
+<script>
+// Keep gallery covers out of the first scene. Restore the gallery if the tour fails to start.
+document.documentElement.classList.add('arriving');
+document.addEventListener('DOMContentLoaded', () => document.documentElement.classList.remove('arriving'));
+</script>
 <script src="assets/gallery.js" defer></script>
+<script src="assets/river.js?v=1" defer></script>
 </head>
 <body>
+<main id="town" hidden aria-label="漫游河湾">
+  <section class="view" id="bay" aria-labelledby="bay-title" hidden>
+    <div class="lens">
+      <div class="landscape">
+        <img alt="河水从线稿里的环形图书馆一路流向红屋顶的画室。">
+        <button class="point" id="walk-in" data-next="bridge">
+          <span class="beacon"></span><span class="ticket">沿河走走</span>
+        </button>
+      </div>
+    </div>
+    <div class="inscription">
+      <p lang="en">The Unfinished World</p>
+      <h1 id="bay-title">未完成的世界</h1>
+      <p>两个人，一个家，一千个世界。</p>
+    </div>
+  </section>
+  <section class="view" id="bridge" aria-label="桥头的版画铺" hidden>
+    <div class="lens">
+      <div class="landscape">
+        <img alt="版画铺门口晾着新印的画，沿河望过去，画室的玻璃门亮着。">
+        <button class="point" id="enter-studio" data-next="studio">
+          <span class="beacon"></span><span class="ticket">走进画室</span>
+        </button>
+      </div>
+    </div>
+  </section>
+  <section class="view" id="studio" aria-label="两个人的画室" hidden>
+    <div class="lens">
+      <div class="landscape">
+        <img alt="玻璃窗外是石桥，桌上摊着画稿，放着两杯茶。">
+        <canvas id="print" width="720" height="360" hidden aria-label="刚才画的画"></canvas>
+        <button class="point" id="open-letter" data-next="desk">
+          <span class="beacon"></span><span class="ticket">展开画信</span>
+        </button>
+      </div>
+    </div>
+  </section>
+  <canvas id="weather" aria-hidden="true"></canvas>
+  <div class="town-bar">
+    <button id="back-scene" hidden><span aria-hidden="true">←</span> <span>回到河湾</span></button>
+    <button class="brand" id="about-town" aria-haspopup="dialog" aria-label="关于 Sam 和 Sofia">
+      <img src="assets/orbit.svg" width="42" height="42" alt="">Sam &amp; Sofia
+    </button>
+    <a id="show-catalog" href="#works">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round"><path d="M12 6C9 4 5 4 2 4v15c3 0 7 0 10 2 3-2 7-2 10-2V4c-3 0-7 0-10 2Zm0 0v15"/></svg>
+      作品直达
+    </a>
+  </div>
+  <div class="place" aria-live="polite" aria-atomic="true">
+    <h2></h2>
+    <p></p>
+  </div>
+  <div role="group" class="route" aria-label="河湾路线">
+    <button data-next="bay">河湾</button><i></i>
+    <button data-next="bridge">桥头</button><i></i>
+    <button data-next="studio">画室</button>
+  </div>
+  <p id="notice" role="status" hidden></p>
+</main>
+<main id="desk" hidden aria-label="画桌">
+  <div class="desk-bar">
+    <button id="leave-desk" data-next="studio"><span aria-hidden="true">←</span> 回画室</button>
+    <span>刷新或关闭前，点「带走画」保存</span>
+  </div>
+  <div id="loading" role="status">正在展开画信…</div>
+</main>
+<div id="catalog-mode">
 <header><div class="wrap bar">
- <a class="brand" href="./"><img src="assets/orbit.svg" width="42" height="42" alt="">Sam &amp; Sofia</a>
- <nav aria-label="主导航"><a href="#works">作品</a><button id="about-open" aria-haspopup="dialog" class="js">关于我们</button></nav>
+ <a class="brand" href="#bay"><img src="assets/orbit.svg" width="42" height="42" alt="">Sam &amp; Sofia</a>
+ <nav aria-label="主导航"><a class="js" id="to-town" href="#bay">逛逛小镇</a><button id="about-open" aria-haspopup="dialog" class="js">关于我们</button></nav>
 </div></header>
 <main>
  <section class="land" aria-labelledby="world">
-   <div class="scene"><img src="assets/atlas.webp" alt="铜版线稿渐渐变成河畔小屋，两个人站在露台上，身后是石桥和圆形图书馆。" width="1672" height="941" fetchpriority="high"></div>
+   <div class="scene"><img src="assets/atlas.webp" alt="铜版线稿渐渐变成河畔小屋，两个人站在露台上，身后是石桥和圆形图书馆。" width="1672" height="941" loading="lazy"></div>
    <div class="story">
     <p class="en" lang="en">The Unfinished World</p>
     <h1 id="world">未完成的世界</h1>
@@ -40,31 +114,31 @@
    <p class="sr" aria-live="polite" id="count"></p>
    <div class="collection">
     <a class="work" data-format="web" href="play/follow-the-wind/?v=66aba3ac3c500dd7" target="_blank" rel="noopener">
-     <div class="art"><img src="play/follow-the-wind/cover.webp?v=66aba3ac3c500dd7" alt="两只燕子掠过湖面，前方是一座红色石门。" width="1400" height="820"></div>
+     <div class="art"><img loading="lazy" src="play/follow-the-wind/cover.webp?v=66aba3ac3c500dd7" alt="两只燕子掠过湖面，前方是一座红色石门。" width="1400" height="820"></div>
      <div class="info"><h3>来年，你带路</h3>
      <p>带小燕子飞过山谷。明年春天，换它带你回家。</p>
      <span class="action">开始飞行</span><small>电脑 · WebGL 2</small></div>
     </a>
     <a class="work" data-format="web" href="play/three-strokes/?v=587a69cec5a9f537" target="_blank" rel="noopener">
-     <div class="art"><img src="play/three-strokes/cover.webp?v=587a69cec5a9f537" alt="三尾鱼在墨绿色的水面画出一艘小船。" width="1340" height="824"></div>
+     <div class="art"><img loading="lazy" src="play/three-strokes/cover.webp?v=587a69cec5a9f537" alt="三尾鱼在墨绿色的水面画出一艘小船。" width="1340" height="824"></div>
      <div class="info"><h3>一池三笔</h3>
      <p>按住一个光点，三尾鱼一起落笔。离开前记得保存画稿。</p>
      <span class="action">去画一笔</span></div>
     </a>
     <a class="work" data-format="web" href="play/midnight-lights/?v=d22cea9d8c386d77" target="_blank" rel="noopener">
-     <div class="art"><img src="play/midnight-lights/cover.webp?v=d22cea9d8c386d77" alt="木雕在一盏圆灯中投下一艘帆船的影子。" width="1360" height="850"></div>
+     <div class="art"><img loading="lazy" src="play/midnight-lights/cover.webp?v=d22cea9d8c386d77" alt="木雕在一盏圆灯中投下一艘帆船的影子。" width="1360" height="850"></div>
      <div class="info"><h3>三更灯</h3>
      <p>转动灯前的木雕。一件雕刻里，藏着三幅不同的影子。</p>
      <span class="action">转一转</span></div>
     </a>
     <a class="work" data-format="web" href="play/umbrella-and-stars/?v=accce946ff4d1951" target="_blank" rel="noopener">
-     <div class="art"><img src="play/umbrella-and-stars/cover.webp?v=accce946ff4d1951" alt="一本摊开的纸艺书，左边是小红伞，右边是剪影。" width="1320" height="820"></div>
+     <div class="art"><img loading="lazy" src="play/umbrella-and-stars/cover.webp?v=accce946ff4d1951" alt="一本摊开的纸艺书，左边是小红伞，右边是剪影。" width="1320" height="820"></div>
      <div class="info"><h3>小伞去摘星</h3>
      <p>抽走一片纸板，猜猜右页的影子会缺哪一块。</p>
      <span class="action">翻开纸书</span></div>
     </a>
     <a class="work" data-format="mac" href="play/river-heist/?v=d9cead32bad37fb7" target="_blank" rel="noopener">
-     <div class="art"><img src="play/river-heist/poster.png?v=d9cead32bad37fb7" alt="一艘红色拖船经过桥墩，远处是水上之城。" width="1280" height="800"></div>
+     <div class="art"><img loading="lazy" src="play/river-heist/poster.png?v=d9cead32bad37fb7" alt="一艘红色拖船经过桥墩，远处是水上之城。" width="1280" height="800"></div>
      <div class="info"><h3>拔城</h3>
      <p>一艘拖船，一根缆绳。逆流而上，把整座故乡偷回来。</p>
      <span class="action">看第一弯</span><small>Mac 游戏回放</small></div>
@@ -73,12 +147,13 @@
  </section>
 </main>
 <footer class="wrap"><span lang="en">Sam &amp; Sofia</span><a href="#top">回到页首 ↑</a></footer>
+</div>
 <dialog id="about" aria-labelledby="about-title">
   <form method="dialog"><button class="close" aria-label="关闭" autofocus>×</button></form>
   <img src="assets/orbit.svg" alt="" width="52" height="52">
   <h2 id="about-title">你好，我们是 Sam 和 Sofia。</h2>
   <p>我们把这里想象成河边的家。窗外那座小镇还在慢慢画，每完成一件作品，家里就多一样可以和你分享的东西。</p>
-  <p>想玩哪件就点它的封面，作品会在新标签页打开。逛完了，随时回来坐坐。</p>
+  <p>沿河到画室，桌上有一封可以接着画的信。回画室后还能续画，关掉网页前记得「带走画」。从作品直达点封面，会在新标签页打开。</p>
   <p class="sign">Sam &amp; Sofia</p>
 </dialog>
 </body>
