@@ -25,7 +25,7 @@
     const timer = setTimeout(() => {loading.textContent = '画信还在路上，也可以先回画室。';}, 8500);
     frame.addEventListener('load', () => {
       clearTimeout(timer);
-      if (frame.contentDocument?.getElementById('field')) {
+      if (frame.contentDocument?.getElementById('field') && frame.contentDocument.getElementById('seat')?.textContent) {
         loading.hidden = true;
         if (at === 'desk') frame.focus();
       } else {
@@ -65,13 +65,29 @@
     brush.drawImage(ink,(w-iw)/2,(h-ih)/2,iw,ih);
   }
 
+  // Lightweight first paint remains usable while the detailed plate is being downloaded.
+  function sketch(name) {
+    const board = $('#'+name+' .landscape');
+    let light = board.querySelector('.sketch');
+    if (!light) {
+      light = new Image();
+      light.alt = '';
+      light.className = 'sketch';
+      light.src = 'assets/'+name+'-lite.webp';
+      board.prepend(light);
+    }
+    return light;
+  }
+
   function prepare(name) {
-    const img = $('#'+name+' .landscape img');
+    const light = sketch(name);
+    const img = $('#'+name+' .landscape img:not(.sketch)');
     if (!img.hasAttribute('src')) {
       const size = innerWidth <= 720 ? '-small' : '';
+      img.onload = () => img.classList.add('clear');
       img.src = 'assets/' + name + size + '.webp';
     }
-    return img;
+    return Promise.any([light.decode(), img.decode()]);
   }
 
   function arrival(here, old) {
@@ -117,7 +133,7 @@
         catalog.hidden = true;
         $('.place h2').textContent = captions[next][0];
       }
-      const image = prepare(next);
+      const ready = prepare(next);
       const timer = setTimeout(() => {
         if (id === active) {
           notice.hidden = false;
@@ -125,12 +141,13 @@
         }
       }, 450);
       try {
-        await image.decode();
+        await ready;
         if (id !== active) return;
         notice.hidden = true;
       } catch {
         if (id !== active) return;
-        image.removeAttribute('src');
+        $('#'+next+' .sketch').remove();
+        $('#'+next+' .landscape img').removeAttribute('src');
         notice.textContent = '这幅画暂时没加载好，点下方地名重试，或用作品直达。';
         notice.hidden = false;
       } finally { clearTimeout(timer); }
@@ -178,7 +195,7 @@
       if (old) here.querySelector('.point').focus({preventScroll:true});
       const following = views[views.indexOf(next)+1];
       if (following && !navigator.connection?.saveData) {
-        setTimeout(() => { if (id === active) prepare(following); }, 650);
+        setTimeout(() => { if (id === active) sketch(following); }, 650);
       }
     }
     resetWeather();

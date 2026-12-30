@@ -18,6 +18,8 @@
   aspect-ratio:1672/941;transform:translate(calc(-1 * var(--x)),calc(-1 * var(--y)));
 }
 .landscape img,#weather{width:100%;height:100%;pointer-events:none;user-select:none}
+.landscape img:not(.sketch){opacity:0;transition:opacity .48s}
+.landscape img.clear{opacity:1}
 #weather{z-index:2}
 #town::after{
   content:"";pointer-events:none;z-index:1;
@@ -107,6 +109,7 @@
 .desk-bar>span{color:#e2dac2;font-size:13px}
 .desk-bar button{font:16px var(--serif);min-height:44px;color:#ffe0a5;display:flex;align-items:center;gap:8px}
 .desk-bar button:hover{text-decoration:underline}
+#loading:not([hidden]) ~ #pond{visibility:hidden}
 #pond{width:100%;flex:1;min-height:0;border:none}
 #loading{position:absolute;left:0;right:0;top:46%;text-align:center;font:19px var(--serif);z-index:1}
 #loading :is(a,button){text-decoration:underline;color:#ffdf98}
