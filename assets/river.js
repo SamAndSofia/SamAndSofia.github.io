@@ -83,6 +83,8 @@
 
   function prepare(name) {
     const light = sketch(name);
+    // Queue the remaining small previews before the large art can block the route.
+    if (!navigator.connection?.saveData) views.slice(views.indexOf(name)+1).forEach(sketch);
     const img = $('#'+name+' .landscape img:not(.sketch)');
     if (!img.hasAttribute('src')) {
       const size = innerWidth <= 720 ? '-small' : '';
@@ -195,10 +197,6 @@
       }
       if (next !== old) arrival(here,old);
       if (old) here.querySelector('.point').focus({preventScroll:true});
-      const following = views[views.indexOf(next)+1];
-      if (following && !navigator.connection?.saveData) {
-        setTimeout(() => { if (id === active) sketch(following); }, 650);
-      }
     }
     resetWeather();
   }
