@@ -48,9 +48,11 @@
 
   // Leave a small proof on the desk, entirely in memory, never uploaded.
   function leaveDesk() {
+    // While the game is streaming, the undo button has no initial state yet.
+    if (!loading.hidden) return;
     const doc = frame?.contentDocument;
     const ink = doc?.getElementById('ink');
-    if (!ink) return;
+    if (!ink || ink.width <= 1 || ink.height <= 1) return;
     doc.querySelector('#player:not([hidden]) #resumeDrawing')?.click();
     const painted = doc.getElementById('undo')?.disabled === false;
     preview.hidden = !painted;
