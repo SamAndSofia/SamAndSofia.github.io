@@ -14,12 +14,22 @@
 #studio{--x:62%;--y:93%}
 .landscape{
   inset:auto;top:var(--y);left:var(--x);
-  width:max(100vw,177.69vh);width:max(100vw,177.69dvh);
-  aspect-ratio:1672/941;transform:translate(calc(-1 * var(--x)),calc(-1 * var(--y)));
+  width:max(100vw,177.78vh);width:max(100vw,177.78dvh);
+  aspect-ratio:16/9;transform:translate(calc(-1 * var(--x)),calc(-1 * var(--y)));
 }
 .landscape img,#weather{width:100%;height:100%;pointer-events:none;user-select:none}
-.landscape img:not(.sketch){opacity:0;transition:opacity .48s}
-.landscape img.clear{opacity:1}
+.landscape .sketch,.planes{
+  position:absolute;inset:-.8%;width:101.6%;height:101.6%;pointer-events:none;
+}
+.landscape .sketch:not([src]){visibility:hidden}
+.planes.tall{width:50.8%;left:calc(-.8% + var(--x) * .508)}
+@media (min-aspect-ratio: 821/1000){.planes.tall{visibility:hidden}}
+@media (prefers-reduced-motion:no-preference){
+  .planes img,#print{transition:translate .38s ease-out}
+  .planes .far{translate:calc(var(--pan-x,0px) * -.18) calc(var(--pan-y,0px) * -.18)}
+  .planes .mid{translate:calc(var(--pan-x,0px) * .36) calc(var(--pan-y,0px) * .36)}
+  .planes .near,#print{translate:var(--pan-x,0px) var(--pan-y,0px)}
+}
 #weather{z-index:2}
 #town::after{
   content:"";pointer-events:none;z-index:1;

@@ -6,16 +6,29 @@
 <meta name="theme-color" content="#faf7ef">
 <meta name="description" content="Sam 和 Sofia 的作品馆。带一群燕子回家，转动一盏灯，或和朋友接着画完同一张画。">
 <title>未完成的世界 · Sam &amp; Sofia</title>
+<script>
+// Start the first image without waiting for CSS or deferred scripts.
+const entry = location.hash.slice(1) || 'bay';
+if (['bay','bridge','studio'].includes(entry)) {
+  const first = document.createElement('link');
+  first.rel = 'preload';
+  first.as = 'image';
+  first.type = 'image/avif';
+  first.fetchPriority = 'high';
+  first.href = 'assets/views/'+entry+'-preview.avif';
+  document.head.append(first);
+}
+</script>
 <link rel="icon" href="assets/orbit.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/gallery.css">
-<link rel="stylesheet" href="assets/river.css?v=2">
+<link rel="stylesheet" href="assets/river.css?v=3">
 <script>
 // Keep gallery covers out of the first scene. Restore the gallery if the tour fails to start.
 document.documentElement.classList.add('arriving');
 document.addEventListener('DOMContentLoaded', () => document.documentElement.classList.remove('arriving'));
 </script>
 <script src="assets/gallery.js" defer></script>
-<script src="assets/river.js?v=4" defer></script>
+<script src="assets/river.js?v=5" defer></script>
 </head>
 <body>
 <main id="town" hidden aria-label="漫游河湾">

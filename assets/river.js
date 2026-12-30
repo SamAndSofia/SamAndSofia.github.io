@@ -67,32 +67,116 @@
     brush.drawImage(ink,(w-iw)/2,(h-ih)/2,iw,ih);
   }
 
-  // Lightweight first paint remains usable while the detailed plate is being downloaded.
-  function sketch(name) {
-    const board = $('#'+name+' .landscape');
-    let light = board.querySelector('.sketch');
-    if (!light) {
-      light = new Image();
-      light.alt = '';
-      light.className = 'sketch';
-      light.src = 'assets/'+name+'-lite.webp';
-      board.prepend(light);
+  // Tall screens only need the part of the scene around the original focal point.
+  const forceUHD = new URLSearchParams(location.search).get('quality') === '4k';
+  const saving = () => navigator.connection?.saveData || /(^|-)2g$/.test(navigator.connection?.effectiveType);
+  function resolution() {
+    if (forceUHD) return '4k';
+    if (innerWidth / innerHeight <= .82) return 'tall';
+    const pixels = Math.max(innerWidth, innerHeight * 16/9) * devicePixelRatio;
+    return pixels > 2240 && !saving() ? '4k' : 'hd';
+  }
+
+  function sketch(name, priority) {
+    const img = $('#'+name+' .landscape > img');
+    img.fetchPriority = priority;
+    if (!img.hasAttribute('src')) {
+      img.className = 'sketch';
+      img.src = 'assets/views/'+name+'-preview.avif';
     }
-    return light;
+    return img.decode();
+  }
+
+  // Each layer is decoded offscreen. Swap the whole scene together so the
+  // unpainted areas behind the table or the bridge are never visible.
+  const stages = new Map();
+  function plates(name, priority) {
+    const mode = resolution();
+    const prior = stages.get(name);
+    if (prior?.mode === mode) {
+      if (priority==='auto') prior.group.querySelectorAll('img').forEach(img=>img.fetchPriority=priority);
+      return prior.ready;
+    }
+    const board = $('#'+name+' .landscape');
+    const group = document.createElement('div');
+    group.className = 'planes '+mode;
+    group.setAttribute('aria-hidden','true');
+    const state = {mode, group};
+    stages.set(name,state);
+    const layers = ['far','mid','near'].map(layer=>{
+      const img = new Image();
+      img.alt = '';
+      img.className = layer;
+      img.fetchPriority = priority;
+      img.src = 'assets/views/'+name+'-'+mode+'-'+layer+'.avif';
+      group.append(img);
+      return img.decode();
+    });
+    function display() {
+      if (stages.get(name)!==state) return;
+      board.querySelector('.planes')?.remove();
+      board.querySelector('img').after(group);
+      if (!reduced.matches && board.offsetWidth && board.querySelector('img').naturalWidth) {
+        group.animate([{opacity:0},{opacity:1}], {duration:220,easing:'ease-out'});
+      }
+      group.classList.add('clear');
+    }
+    state.ready = Promise.all(layers).then(display,async () => {
+      if (stages.get(name)!==state) return;
+      // Stable full-image fallback if a decoder or a single plane is unavailable.
+      const still = new Image();
+      still.alt = '';
+      still.className = 'still';
+      still.src = 'assets/'+name+(innerWidth <= 720 ? '-small' : '')+'.webp';
+      try {
+        await still.decode();
+        group.className = 'planes fallback';
+        group.replaceChildren(still);
+        display();
+      } finally {
+        if (stages.get(name)===state) stages.delete(name);
+      }
+    });
+    return state.ready;
   }
 
   function prepare(name) {
-    const light = sketch(name);
-    // Queue the remaining small previews before the large art can block the route.
-    if (!navigator.connection?.saveData) views.slice(views.indexOf(name)+1).forEach(sketch);
-    const img = $('#'+name+' .landscape img:not(.sketch)');
-    if (!img.hasAttribute('src')) {
-      const size = innerWidth <= 720 ? '-small' : '';
-      img.onload = () => img.classList.add('clear');
-      img.src = 'assets/' + name + size + '.webp';
+    const early = sketch(name,'high');
+    const following = views[views.indexOf(name)+1];
+    // Speculation must not block the current scene. A failed preload can be retried on entry.
+    if (following && !saving()) {
+      sketch(following,'low').catch(()=>{
+        if (route()!==following) $('#'+following+' .sketch').removeAttribute('src');
+      });
     }
-    return Promise.any([light.decode(), img.decode()]);
+    const sharp = plates(name,'auto');
+    if (following && !saving()) {
+      sharp.then(() => {
+        if (route()===name && !document.hidden) return plates(following,'low');
+      }).catch(()=>{ /* The active scene handles its own fallback in show(). */ });
+    }
+    return Promise.any([early, sharp]);
   }
+
+  // The camera only moves the artwork. Controls stay steady under the pointer.
+  function look(x,y) {
+    const view = document.getElementById(at);
+    if (!views.includes(at) || !view.querySelector('.planes:not(.fallback)')) return;
+    const width = view.querySelector('.landscape').offsetWidth;
+    view.style.setProperty('--pan-x', (x*width*.003).toFixed(2)+'px');
+    view.style.setProperty('--pan-y', (y*width*.0016).toFixed(2)+'px');
+  }
+  town.addEventListener('pointermove', e=>{
+    if (!reduced.matches && e.pointerType==='mouse') look(1-2*e.clientX/innerWidth,1-2*e.clientY/innerHeight);
+  });
+  town.addEventListener('pointerleave',()=>look(0,0));
+  let fitTimer;
+  window.addEventListener('resize',()=>{
+    clearTimeout(fitTimer);
+    fitTimer=setTimeout(()=>{
+      if (views.includes(at)) plates(at,'auto').catch(()=>{ /* Keep the existing image. */ });
+    },150);
+  });
 
   function arrival(here, old) {
     if (reduced.matches || !here.animate) return;
@@ -101,9 +185,9 @@
     const timing = {duration,easing:'cubic-bezier(.23,.64,.26,1)'};
     const lens = here.querySelector('.lens');
     lens.animate([{transform:returning ? 'scale(1.26)' : 'scale(1.09)'},{transform:'scale(1)'}],timing);
-    if (here.id==='bridge' && innerWidth < innerHeight && !returning) {
-      const path = here.querySelector('.landscape');
-      path.animate([{translate:'28% 0'},{translate:'0 0'}],{...timing,duration:1480});
+    for (const [index,el] of here.querySelectorAll('.planes:not(.fallback) img').entries()) {
+      const start = (index-1) * (returning ? -1 : 1);
+      el.animate([{transform:'translateX('+start*.21+'%)'},{transform:'none'}],timing);
     }
     if (views.includes(old)) {
       const previous = $('#'+old);
@@ -150,7 +234,6 @@
         notice.hidden = true;
       } catch {
         if (id !== active) return;
-        $('#'+next+' .sketch').remove();
         $('#'+next+' .landscape img').removeAttribute('src');
         notice.textContent = '这幅画暂时没加载好，点下方地名重试，或用作品直达。';
         notice.hidden = false;
@@ -164,6 +247,8 @@
           animation.cancel();
         }
       }
+      view.style.removeProperty('--pan-x');
+      view.style.removeProperty('--pan-y');
       view.style.zIndex = '';
       view.inert = view.hidden = view.id !== next;
     }
