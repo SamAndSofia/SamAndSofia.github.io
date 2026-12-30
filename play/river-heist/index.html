@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>拔城 · 第一弯 — Sam &amp; Sofia</title>
+  <meta name="description" content="驾一艘小拖船，逆江偷回整座故乡。观看 Mac 游戏《拔城》的 27.5 秒航行回放。">
+  <style>
+    :root {
+      --paper: #faf7ef;
+      --ink: #123c39;
+      --muted: #506761;
+      --seal: #a34127;
+      --rule: #c8bfab;
+      --book: Georgia, "Songti SC", "Noto Serif CJK SC", SimSun, serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: auto;
+      width: min(90%, 1320px);
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.8 system-ui, sans-serif;
+    }
+    header, figcaption, footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header {
+      padding: 18px 0;
+      border-bottom: 1px solid var(--rule);
+      font: italic 20px var(--book);
+    }
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      text-decoration: none;
+      color: inherit;
+      font: 15px system-ui, sans-serif;
+    }
+    a:hover { color: var(--seal); }
+    :focus-visible { outline: 3px solid var(--seal); outline-offset: 5px; }
+    main {
+      display: grid;
+      grid-template-columns: minmax(245px, 1fr) 2.45fr;
+      align-items: center;
+      gap: clamp(32px, 5vw, 80px);
+      margin: clamp(50px, 9vh, 128px) 0;
+    }
+    p, figure { margin: 0; }
+    .edition {
+      color: var(--seal);
+      font-size: 14px;
+      letter-spacing: .07em;
+    }
+    h1 {
+      font: 700 clamp(70px, 7.5vw, 110px)/1.1 var(--book);
+      letter-spacing: .06em;
+      margin: 18px 0 28px;
+    }
+    .story { font: 600 clamp(21px, 1.78vw, 27px)/1.58 var(--book); }
+    .rope { color: var(--muted); margin-top: 20px; }
+    .player {
+      position: relative;
+      background: var(--ink);
+      box-shadow: 0 12px 32px #223a3015;
+    }
+    video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 10%; }
+    video:fullscreen { object-fit: contain; object-position: center; }
+    button {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: clamp(56px, 6vw, 80px);
+      aspect-ratio: 1;
+      background: var(--ink);
+      color: var(--paper);
+      border: 2px solid var(--paper);
+      border-radius: 50%;
+      box-shadow: 0 3px 18px #123c3944;
+      cursor: pointer;
+    }
+    button:hover { background: var(--seal); }
+    button svg { display: block; width: 45%; margin: auto; }
+    figcaption {
+      margin-top: 16px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    figcaption strong { color: var(--ink); font: 700 21px var(--book); }
+    #feedback { color: var(--seal); font-size: 14px; }
+    footer { flex-wrap: wrap; padding: 22px 0 36px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--muted); }
+    footer b { color: var(--ink); }
+    @media (max-width: 860px) {
+      body { width: min(90%, 680px); }
+      header { padding: 8px 0; font-size: 18px; }
+      main { grid-template-columns: 1fr; margin: 32px 0; gap: 24px; }
+      h1 { margin: 10px 0 16px; font-size: 62px; }
+      .rope { margin-top: 10px; font-size: 15px; }
+      footer { display: grid; gap: 4px; padding-top: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="../../#works">
+      <svg aria-hidden="true" width="24" height="14" viewBox="0 0 24 14" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M2 7H23M8 1L2 7l6 6"/>
+      </svg>
+      返回作品馆
+    </a>
+    Sam &amp; Sofia
+  </header>
+  <main>
+    <section>
+      <p class="edition">Mac 游戏　 /　 v<span id="version">1.0.0</span></p>
+      <h1>拔城</h1>
+      <p class="story">一艘拖船，一根缆绳。<br>逆江而上，偷回整座故乡。</p>
+      <p class="rope">钩住轻船，它绕着你转。到了第一道大弯，试着盯住桥墩。缆绳一绷紧，这回飞出去的是谁？</p>
+    </section>
+    <figure>
+      <div class="player">
+        <video controls playsinline preload="none" poster="./poster.png" aria-label="拔城，第一弯航行回放" src="./first-bend.mp4">
+          <a href="./first-bend.mp4">观看《第一弯》回放</a>
+        </video>
+        <button hidden type="button" aria-label="播放《第一弯》">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M5 2L22 12 5 22Z"/></svg>
+        </button>
+      </div>
+      <figcaption><strong>第一弯</strong>航行回放 · 27.5 秒</figcaption>
+      <p id="feedback" role="status"></p>
+    </figure>
+  </main>
+  <footer>
+    <p><b>游戏运行环境</b>　Apple Silicon Mac，macOS 14 或更高版本，支持 Metal。</p>
+    <p>本页仅供观看回放，暂不提供安装包。</p>
+  </footer>
+  <script>
+    const video = document.querySelector('video');
+    const play = document.querySelector('button');
+    const feedback = document.getElementById('feedback');
+    play.hidden = false;
+    play.onclick = () => {
+      video.focus({preventScroll: true});
+      video.play().catch(error => {
+        if (error.name !== 'AbortError') feedback.textContent = '回放暂时无法播放，请刷新页面后重试。';
+      });
+    };
+    video.onplay = () => { play.hidden = true; };
+    video.onplaying = () => { feedback.textContent = ''; };
+    video.onerror = () => { feedback.textContent = '回放加载失败，请检查网络后刷新页面。'; };
+  </script>
+</body>
+</html>
